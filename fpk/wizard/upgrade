@@ -1,0 +1,27 @@
+[
+    {
+        "stepTitle": "升级 Obsidian",
+        "items": [
+            {
+                "type": "tips",
+                "helpText": "升级将完整保留你已设置的独立访问密码与所有已绑定的 Vault 目录列表，且不会改动任何笔记文件。"
+            },
+            {
+                "type": "text",
+                "field": "wizard_port",
+                "label": "确认本地服务端口",
+                "initValue": "3080",
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请确认本地服务端口"
+                    },
+                    {
+                        "pattern": "^[0-9]{4,5}$",
+                        "message": "端口需为 4~5 位数字"
+                    }
+                ]
+            }
+        ]
+    }
+]

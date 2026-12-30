@@ -1,0 +1,27 @@
+[
+    {
+        "stepTitle": "卸载 Obsidian",
+        "items": [
+            {
+                "type": "tips",
+                "helpText": "<b>安心提示：</b>无论选择哪一项，<b>你存放在飞牛共享目录中的原始 Obsidian 笔记文件（.md 与图片附件）均绝对不会被删除或修改</b>。下方选项仅针对本应用的登录密码与 Vault 路径绑定记录。"
+            },
+            {
+                "type": "radio",
+                "field": "wizard_delete_data",
+                "label": "应用配置数据处理",
+                "initValue": "false",
+                "options": [
+                    {
+                        "label": "保留访问密码与 Vault 绑定记录（推荐，重装后自动恢复）",
+                        "value": "false"
+                    },
+                    {
+                        "label": "清除本应用的访问密码与绑定配置",
+                        "value": "true"
+                    }
+                ]
+            }
+        ]
+    }
+]

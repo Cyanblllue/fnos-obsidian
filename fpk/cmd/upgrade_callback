@@ -1,0 +1,26 @@
+#!/bin/bash
+LC_ALL=C
+
+CMD_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_ROOT="$(cd "${CMD_DIR}/.." && pwd)"
+APPDEST="${TRIM_APPDEST:-${APP_ROOT}/target}"
+VAR_DIR="${TRIM_PKGVAR:-${APP_ROOT}/var}"
+
+chmod 755 "${APPDEST}/server/obsidian-server" "${APPDEST}/ui/index.cgi" "${CMD_DIR}/"* 2>/dev/null
+
+PORT="${wizard_port:-$(cat "${VAR_DIR}/port.txt" 2>/dev/null)}"
+[ -n "${PORT}" ] || PORT="3080"
+printf '%s' "${PORT}" > "${VAR_DIR}/port.txt" 2>/dev/null
+printf '%s' "${PORT}" > "${APPDEST}/ui/port.txt" 2>/dev/null
+chmod 644 "${VAR_DIR}/port.txt" "${APPDEST}/ui/port.txt" 2>/dev/null
+
+for cand in "${TRIM_USERNAME:-}" "${TRIM_APPNAME:-}" "obsidian"; do
+    case "${cand}" in '' | root | UNKNOWN) continue ;; esac
+    if id -u "${cand}" >/dev/null 2>&1; then
+        chown -R "$(id -u "${cand}"):$(id -g "${cand}")" "${VAR_DIR}" 2>/dev/null
+        chmod 755 "${VAR_DIR}" 2>/dev/null
+        break
+    fi
+done
+
+exit 0

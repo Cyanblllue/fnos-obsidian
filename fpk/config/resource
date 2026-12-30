@@ -1,0 +1,14 @@
+{
+    "data-share": {
+        "shares": [
+            {
+                "name": "obsidian",
+                "permission": {
+                    "rw": [
+                        "obsidian"
+                    ]
+                }
+            }
+        ]
+    }
+}

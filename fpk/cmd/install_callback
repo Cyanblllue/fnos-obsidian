@@ -1,0 +1,41 @@
+#!/bin/bash
+LC_ALL=C
+
+CMD_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_ROOT="$(cd "${CMD_DIR}/.." && pwd)"
+APPDEST="${TRIM_APPDEST:-${APP_ROOT}/target}"
+VAR_DIR="${TRIM_PKGVAR:-${APP_ROOT}/var}"
+BIN="${APPDEST}/server/obsidian-server"
+CGI_BIN="${APPDEST}/ui/index.cgi"
+
+fail_user() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        printf '%s\n' "$1" > "${TRIM_TEMP_LOGFILE}" 2>/dev/null
+    fi
+    exit 1
+}
+
+mkdir -p "${VAR_DIR}" 2>/dev/null
+chmod 755 "${BIN}" "${CGI_BIN}" "${CMD_DIR}/"* 2>/dev/null
+
+PORT="${wizard_port:-3080}"
+printf '%s' "${PORT}" > "${VAR_DIR}/port.txt" 2>/dev/null
+printf '%s' "${PORT}" > "${APPDEST}/ui/port.txt" 2>/dev/null
+chmod 644 "${VAR_DIR}/port.txt" "${APPDEST}/ui/port.txt" 2>/dev/null
+
+if [ -n "${wizard_password:-}" ]; then
+    OBSIDIAN_INIT_PASSWORD="${wizard_password}" "${BIN}" \
+        --data-dir="${VAR_DIR}" --init-password-from-env --only-if-unset >/dev/null 2>&1 || \
+        fail_user "初始化访问密码失败，请确认密码长度至少为 4 位。"
+fi
+
+for cand in "${TRIM_USERNAME:-}" "${TRIM_APPNAME:-}" "obsidian"; do
+    case "${cand}" in '' | root | UNKNOWN) continue ;; esac
+    if id -u "${cand}" >/dev/null 2>&1; then
+        chown -R "$(id -u "${cand}"):$(id -g "${cand}")" "${VAR_DIR}" 2>/dev/null
+        chmod 755 "${VAR_DIR}" 2>/dev/null
+        break
+    fi
+done
+
+exit 0

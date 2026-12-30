@@ -1,0 +1,26 @@
+#!/bin/bash
+LC_ALL=C
+
+fail_user() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        printf '%s\n' "$1" > "${TRIM_TEMP_LOGFILE}" 2>/dev/null
+    fi
+    exit 1
+}
+
+p="${wizard_port:-}"
+if [ -n "${p}" ]; then
+    case "${p}" in
+        *[!0-9]*) fail_user "端口只能是数字：「${p}」。" ;;
+    esac
+    n=$((10#${p}))
+    if [ "${n}" -lt 1024 ] || [ "${n}" -gt 65535 ]; then
+        fail_user "端口需在 1024~65535 之间：「${p}」。"
+    fi
+fi
+
+if [ -n "${wizard_reset_password:-}" ] && [ "${#wizard_reset_password}" -lt 4 ]; then
+    fail_user "重置的新密码长度至少需要 4 位（若不修改密码请留空）。"
+fi
+
+exit 0

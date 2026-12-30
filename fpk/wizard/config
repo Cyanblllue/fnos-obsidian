@@ -1,0 +1,38 @@
+[
+    {
+        "stepTitle": "Obsidian 应用设置",
+        "items": [
+            {
+                "type": "tips",
+                "helpText": "可在此调整本地独立服务端口，或在忘记独立解锁密码时重置访问密码。若需授权新的笔记库目录，请在飞牛应用的<b>文件夹权限</b>中添加。"
+            },
+            {
+                "type": "text",
+                "field": "wizard_port",
+                "label": "本地服务端口",
+                "initValue": "3080",
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请填写本地服务端口"
+                    },
+                    {
+                        "pattern": "^[0-9]{4,5}$",
+                        "message": "端口需为 4~5 位数字"
+                    }
+                ]
+            },
+            {
+                "type": "password",
+                "field": "wizard_reset_password",
+                "label": "重置访问密码（留空则保持原密码不变）",
+                "rules": [
+                    {
+                        "max": 32,
+                        "message": "密码长度不超过 32 位"
+                    }
+                ]
+            }
+        ]
+    }
+]

@@ -1,0 +1,47 @@
+[
+    {
+        "stepTitle": "初始化 Obsidian 访问认证与端口",
+        "items": [
+            {
+                "type": "tips",
+                "helpText": "安装完成后，可在<b>飞牛桌面</b>或<b>手机「飞牛私有云 App」</b>中直接点击 <b>Obsidian</b> 图标打开（默认走飞牛内部网关，外网 FN Connect 也可直接使用），同时也支持通过下方配置的<b>局域网独立端口</b>直连。"
+            },
+            {
+                "type": "password",
+                "field": "wizard_password",
+                "label": "初始独立访问密码",
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请设置初始访问密码"
+                    },
+                    {
+                        "min": 4,
+                        "max": 32,
+                        "message": "密码长度需在 4~32 位之间"
+                    }
+                ]
+            },
+            {
+                "type": "text",
+                "field": "wizard_port",
+                "label": "本地服务端口",
+                "initValue": "3080",
+                "rules": [
+                    {
+                        "required": true,
+                        "message": "请填写本地服务端口"
+                    },
+                    {
+                        "pattern": "^[0-9]{4,5}$",
+                        "message": "端口需为 4~5 位数字（建议 1024~65535）"
+                    }
+                ]
+            },
+            {
+                "type": "tips",
+                "helpText": "<b>重要提示（沙盒安全授权）：</b>安装完成后，请在飞牛 <b>应用中心 → Obsidian → 应用设置（文件夹权限）</b> 中添加你存放 Obsidian 笔记库的文件夹，并勾选<b>读写</b>权限，然后打开应用绑定 Vault 目录即可阅读与编辑。"
+            }
+        ]
+    }
+]

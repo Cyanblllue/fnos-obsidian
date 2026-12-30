@@ -1,0 +1,18 @@
+{
+    ".url": {
+        "obsidian.Application": {
+            "title": "Obsidian",
+            "desc": "Obsidian 知识库阅读与编辑",
+            "icon": "images/icon_{0}.png",
+            "type": "iframe",
+            "protocol": "http",
+            "url": "/cgi/ThirdParty/obsidian/index.cgi/",
+            "allUsers": false,
+            "feature": {
+                "app": {
+                    "navigationBar": true
+                }
+            }
+        }
+    }
+}

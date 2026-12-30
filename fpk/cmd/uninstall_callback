@@ -1,0 +1,16 @@
+#!/bin/bash
+LC_ALL=C
+
+CMD_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_ROOT="$(cd "${CMD_DIR}/.." && pwd)"
+VAR_DIR="${TRIM_PKGVAR:-${APP_ROOT}/var}"
+
+"${CMD_DIR}/main" stop >/dev/null 2>&1
+
+if [ "${wizard_delete_data:-false}" = "true" ]; then
+    rm -rf "${VAR_DIR}/app_config.json" "${VAR_DIR}/app_config.json.tmp" \
+           "${VAR_DIR}/port.txt" "${VAR_DIR}/app.pid" \
+           "${VAR_DIR}/info.log" "${VAR_DIR}/service.log" 2>/dev/null
+fi
+
+exit 0
