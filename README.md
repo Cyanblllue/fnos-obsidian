@@ -4,6 +4,12 @@
 
 专为飞牛私有云（fnOS 1.2+）打造的**零 Docker、纯原生单二进制 `.fpk` 应用**。安装后可在飞牛 Web 桌面与手机「飞牛私有云 App」中直接点击 **Obsidian** 图标打开，支持飞牛同源网关（兼容 HTTPS 与外网 FN Connect）与局域网独立端口双模访问，对现有 Obsidian Vault 目录**零额外文件污染**。
 
+## 界面预览
+
+| 飞牛 Web 桌面端 | 手机飞牛 App 端 |
+| :---: | :---: |
+| ![Web 桌面端预览](./docs/screenshots/web.png) | <img src="./docs/screenshots/mobile.png" alt="手机飞牛 App 端预览" width="260" /> |
+
 ## 核心特性
 
 - **原生飞牛体验**：标准 `.fpk` 安装包，内置图形化安装/设置向导，支持飞牛「文件夹权限」沙盒安全隔离。
