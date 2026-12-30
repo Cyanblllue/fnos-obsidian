@@ -6,6 +6,7 @@ fpk/app/ui/index.cgi
 
 # Local demo / screenshot assets
 demo-vault/
+demo-vault-2/
 
 # Local Go / editor / OS files
 .DS_Store
