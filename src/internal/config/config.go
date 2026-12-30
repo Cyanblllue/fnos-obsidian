@@ -222,6 +222,19 @@ func (s *Store) SelectVault(id string) (VaultEntry, error) {
 	return VaultEntry{}, errors.New("未找到指定的 Vault")
 }
 
+func (s *Store) RenameVault(id, newName string) (VaultEntry, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for i := range s.cfg.Vaults {
+		if s.cfg.Vaults[i].ID == id {
+			s.cfg.Vaults[i].Name = newName
+			return s.cfg.Vaults[i], s.saveLocked()
+		}
+	}
+	return VaultEntry{}, errors.New("未找到指定的 Vault")
+}
+
 func (s *Store) RemoveVault(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

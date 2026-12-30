@@ -76,12 +76,15 @@
 
     <!-- Left Sidebar (Explorer / Search / Tags) -->
     <aside id="left-sidebar" class="left-sidebar">
-      <div class="sidebar-vault-header" id="sidebar-vault-trigger" title="点击切换或设置 Vault 目录">
-        <div class="vault-name-wrap">
-          <span class="vault-dot"></span>
-          <span id="current-vault-name" class="vault-title">未选择 Vault</span>
+      <div class="vault-switcher-wrap">
+        <div class="sidebar-vault-header" id="sidebar-vault-trigger" title="点击快速切换 Vault">
+          <div class="vault-name-wrap">
+            <span class="vault-dot"></span>
+            <span id="current-vault-name" class="vault-title">未选择 Vault</span>
+          </div>
+          <span class="vault-chevron">⌄</span>
         </div>
-        <span class="vault-chevron">⌄</span>
+        <div id="vault-switcher-menu" class="vault-switcher-menu hidden" role="menu"></div>
       </div>
 
       <div class="sidebar-tabs">
@@ -223,7 +226,7 @@
 
         <!-- Bound Vaults -->
         <section class="vault-sec">
-          <h4>已绑定的 Vault</h4>
+          <h4>已保存的 Vault</h4>
           <div id="bound-vaults-list" class="vault-cards"></div>
         </section>
 
@@ -235,12 +238,12 @@
 
         <!-- Interactive Folder Browser / Raw Path Input -->
         <section class="vault-sec">
-          <h4>通过飞牛目录路径添加 Vault</h4>
-          <p class="sec-hint">可在飞牛「文件管理」中右键你的 Obsidian 文件夹 →「属性 / 复制原始路径」粘贴到下方，再点击「浏览子目录」或「直接绑定」：</p>
+          <h4>添加新 Vault 到已保存列表</h4>
+          <p class="sec-hint">可在飞牛「文件管理」中右键你的 Obsidian 文件夹 →「属性 / 复制原始路径」粘贴到下方，点击「浏览目录」或「添加并保存」：</p>
           <div class="path-input-row">
             <input type="text" id="vault-path-input" placeholder="例如：/vol1/1000/your-user/obsidian" />
             <button class="btn btn-secondary" id="btn-browse-path">浏览目录</button>
-            <button class="btn btn-primary" id="btn-bind-path">绑定此目录为 Vault</button>
+            <button class="btn btn-primary" id="btn-bind-path">添加并保存</button>
           </div>
           <div id="vault-modal-error" class="form-error hidden"></div>
           <div id="fs-browser-box" class="fs-browser-box hidden">

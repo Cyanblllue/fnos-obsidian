@@ -200,9 +200,10 @@
               </div>
               <div class="vault-card-path">${escapeHTML(v.path)}</div>
             </div>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;flex-shrink:0;">
               ${!isCur ? `<button class="btn btn-sm btn-primary" data-select-vault="${escapeHTML(v.id)}">切换</button>` : ''}
-              <button class="btn btn-sm btn-secondary" data-remove-vault="${escapeHTML(v.id)}">移除</button>
+              <button class="btn btn-sm btn-secondary" data-rename-vault="${escapeHTML(v.id)}" data-vault-name="${escapeHTML(v.name)}">重命名</button>
+              <button class="btn btn-sm btn-secondary" data-remove-vault="${escapeHTML(v.id)}" data-vault-name="${escapeHTML(v.name)}">移除</button>
             </div>
           </div>`;
       }).join('');
@@ -227,7 +228,7 @@
             </div>
             <div class="vault-card-path">${escapeHTML(c.path)}</div>
           </div>
-          <button class="btn btn-sm btn-primary" data-bind-candidate="${escapeHTML(c.path)}">打开此库</button>
+          <button class="btn btn-sm btn-primary" data-bind-candidate="${escapeHTML(c.path)}">添加并切换</button>
         </div>
       `).join('');
     }
@@ -237,8 +238,97 @@
     }
   }
 
+  function hasUnsavedTabs() {
+    return state.tabs.some((t) => t.type === 'note' && t.content !== t.savedContent);
+  }
+
+  async function confirmSwitchIfDirty() {
+    if (!hasUnsavedTabs()) return true;
+    const dirtyNames = state.tabs
+      .filter((t) => t.type === 'note' && t.content !== t.savedContent)
+      .map((t) => t.title || t.path)
+      .join('、');
+    return await openConfirmModal({
+      title: '切换 Vault',
+      message: '当前笔记库还有尚未保存的修改，切换后未保存的内容将会丢失，确定继续吗？',
+      target: dirtyNames,
+      confirmText: '放弃修改并切换',
+    });
+  }
+
+  function closeVaultSwitcherMenu() {
+    const menu = $('#vault-switcher-menu');
+    if (menu) menu.classList.add('hidden');
+  }
+
+  function renderVaultSwitcherMenu() {
+    const menu = $('#vault-switcher-menu');
+    if (!menu) return;
+    const vaults = state.vaults || [];
+    const activeId = state.activeVault ? state.activeVault.id : '';
+    let html = '';
+    if (vaults.length === 0) {
+      html += '<div class="empty-hint" style="padding:10px 8px;">暂无已保存的 Vault</div>';
+    } else {
+      html += vaults.map((v) => {
+        const isCur = v.id === activeId;
+        return `
+          <button type="button" class="vault-switcher-item ${isCur ? 'active' : ''}" data-quick-vault="${escapeHTML(v.id)}">
+            <div class="vault-switcher-info">
+              <div class="vault-switcher-name">${escapeHTML(v.name)}</div>
+              <div class="vault-switcher-path" title="${escapeHTML(v.path)}">${escapeHTML(v.path)}</div>
+            </div>
+            ${isCur ? '<span class="vault-switcher-check">✓</span>' : ''}
+          </button>`;
+      }).join('');
+    }
+    html += '<div class="vault-switcher-sep"></div>';
+    html += '<button type="button" class="vault-switcher-action" id="btn-manage-vaults-menu">＋ 添加 / 管理 Vault…</button>';
+    menu.innerHTML = html;
+  }
+
+  async function toggleVaultSwitcherMenu(ev) {
+    ev.stopPropagation();
+    const menu = $('#vault-switcher-menu');
+    if (!menu) return;
+    if (!menu.classList.contains('hidden')) {
+      closeVaultSwitcherMenu();
+      return;
+    }
+    try {
+      const data = await api('/api/vaults');
+      state.vaults = data.vaults || [];
+      if (data.activeVaultId) {
+        const found = state.vaults.find((v) => v.id === data.activeVaultId);
+        if (found) state.activeVault = found;
+      }
+    } catch (_) {}
+    renderVaultSwitcherMenu();
+    menu.classList.remove('hidden');
+  }
+
+  async function switchToVault(vaultId) {
+    closeVaultSwitcherMenu();
+    if (state.activeVault && state.activeVault.id === vaultId) return;
+    if (!(await confirmSwitchIfDirty())) return;
+    try {
+      await api('/api/vaults/select', { method: 'POST', json: { id: vaultId } });
+      $('#vault-modal').classList.add('hidden');
+      state.tabs = [];
+      state.activeTabId = null;
+      await refreshVaultListAndLoad();
+      if (state.activeVault) {
+        showToast(`已切换到：${state.activeVault.name}`);
+      }
+    } catch (e) {
+      showVaultModalError(e.message);
+      showToast(e.message);
+    }
+  }
+
   async function bindVaultByPath(dirPath) {
     $('#vault-modal-error').classList.add('hidden');
+    if (!(await confirmSwitchIfDirty())) return;
     try {
       const res = await api('/api/vaults', {
         method: 'POST',
@@ -246,7 +336,7 @@
       });
       state.activeVault = res.vault;
       $('#vault-modal').classList.add('hidden');
-      showToast(`已切换到笔记库：${res.vault.name}`);
+      showToast(`已保存并切换到笔记库：${res.vault.name}`);
       state.tabs = [];
       state.activeTabId = null;
       await refreshVaultListAndLoad();
@@ -1728,7 +1818,21 @@
     $('#btn-appearance').addEventListener('click', openAppearanceModal);
 
     $('#btn-open-vaults').addEventListener('click', openVaultModal);
-    $('#sidebar-vault-trigger').addEventListener('click', openVaultModal);
+    $('#sidebar-vault-trigger').addEventListener('click', toggleVaultSwitcherMenu);
+    $('#vault-switcher-menu').addEventListener('click', (ev) => {
+      const qBtn = ev.target.closest('[data-quick-vault]');
+      if (qBtn) {
+        switchToVault(qBtn.dataset.quickVault);
+        return;
+      }
+      if (ev.target.closest('#btn-manage-vaults-menu')) {
+        closeVaultSwitcherMenu();
+        openVaultModal();
+      }
+    });
+    window.addEventListener('click', (ev) => {
+      if (!ev.target.closest('.vault-switcher-wrap')) closeVaultSwitcherMenu();
+    });
     $('#btn-empty-vault').addEventListener('click', openVaultModal);
     $('#btn-close-vault-modal').addEventListener('click', () => $('#vault-modal').classList.add('hidden'));
 
@@ -2135,12 +2239,34 @@
     $('#vault-modal').addEventListener('click', async (ev) => {
       const selBtn = ev.target.closest('[data-select-vault]');
       if (selBtn) {
+        await switchToVault(selBtn.dataset.selectVault);
+        return;
+      }
+
+      const renBtn = ev.target.closest('[data-rename-vault]');
+      if (renBtn) {
+        const id = renBtn.dataset.renameVault;
+        const oldName = renBtn.dataset.vaultName || '';
+        const next = await openInputModal({
+          title: '重命名 Vault 显示名称',
+          label: '仅修改应用内显示别名，不会改动飞牛磁盘目录名：',
+          defaultValue: oldName,
+          submitText: '保存',
+        });
+        if (!next || !next.trim() || next.trim() === oldName) return;
         try {
-          await api('/api/vaults/select', { method: 'POST', json: { id: selBtn.dataset.selectVault } });
-          $('#vault-modal').classList.add('hidden');
-          state.tabs = [];
-          state.activeTabId = null;
-          await refreshVaultListAndLoad();
+          await api('/api/vaults/rename', {
+            method: 'POST',
+            json: { id, name: next.trim() },
+          });
+          const refreshed = await api('/api/vaults');
+          state.vaults = refreshed.vaults || [];
+          renderVaultModalContent(refreshed);
+          if (state.activeVault && state.activeVault.id === id) {
+            state.activeVault.name = next.trim();
+            $('#current-vault-name').textContent = next.trim();
+          }
+          showToast('已更新 Vault 名称');
         } catch (e) {
           showVaultModalError(e.message);
         }
@@ -2149,7 +2275,13 @@
 
       const rmBtn = ev.target.closest('[data-remove-vault]');
       if (rmBtn) {
-        if (!confirm('从列表中移除此 Vault 绑定？（不会删除任何原始笔记文件）')) return;
+        const ok = await openConfirmModal({
+          title: '移除 Vault',
+          message: '确定从已保存列表中移除此 Vault 吗？（不会删除任何原始笔记文件）',
+          target: rmBtn.dataset.vaultName || '',
+          confirmText: '确认移除',
+        });
+        if (!ok) return;
         try {
           const data = await api('/api/vaults?id=' + encodeURIComponent(rmBtn.dataset.removeVault), { method: 'DELETE' });
           const refreshed = await api('/api/vaults');
@@ -2201,6 +2333,7 @@
         }
       } else if (ev.key === 'Escape') {
         closeContextMenu();
+        closeVaultSwitcherMenu();
         closeInputModal(null);
         closeConfirmModal(false);
         $('#appearance-modal').classList.add('hidden');

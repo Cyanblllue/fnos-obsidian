@@ -1,5 +1,5 @@
 appname                    = obsidian
-version                    = 1.1.0
+version                    = 1.2.0
 display_name               = Obsidian
 desc                       = 飞牛原生 Obsidian 知识库：支持独立密码认证、多 Vault 目录切换、多标签页阅读与编辑、[[双链]] 跳转、![[图片]] 全库自动寻址与截图粘贴，零 Docker、零笔记库文件污染。
 source                     = thirdparty
@@ -13,4 +13,4 @@ ctl_stop                   = true
 service_port               = ${wizard_port}
 checkport                  = false
 disable_authorization_path = false
-changelog                  = 1.1.0：记住目录展开/折叠状态（默认折叠）并新增全部展开/折叠切换按钮；新增左侧文件树右键菜单与应用内新建/重命名/删除确认弹窗；移除右上角删除与重命名按钮；新增兼容 .obsidian 主题与 CSS 片段的外观设置。
+changelog                  = 1.2.0：新增多 Vault 快捷下拉切换菜单（点击左上角库名一键切换）、支持自定义 Vault 显示别名/重命名、切换前未保存修改提醒，以及应用内确认移除弹窗。

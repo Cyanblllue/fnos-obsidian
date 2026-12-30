@@ -58,6 +58,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/auth/password", s.requireAuth(s.handleAuthPassword))
 	s.mux.HandleFunc("/api/vaults", s.requireAuth(s.handleVaults))
 	s.mux.HandleFunc("/api/vaults/select", s.requireAuth(s.handleVaultSelect))
+	s.mux.HandleFunc("/api/vaults/rename", s.requireAuth(s.handleVaultRename))
 	s.mux.HandleFunc("/api/fs/browse", s.requireAuth(s.handleFSBrowse))
 	s.mux.HandleFunc("/api/tree", s.requireAuth(s.handleTree))
 	s.mux.HandleFunc("/api/note", s.requireAuth(s.handleNote))
@@ -290,6 +291,32 @@ func (s *Server) handleVaultSelect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v, err := s.store.SelectVault(req.ID)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "vault": v})
+}
+
+func (s *Server) handleVaultRename(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "Method not allowed")
+		return
+	}
+	var req struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "请求格式错误")
+		return
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" {
+		writeError(w, http.StatusBadRequest, "Vault 名称不能为空")
+		return
+	}
+	v, err := s.store.RenameVault(strings.TrimSpace(req.ID), name)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
